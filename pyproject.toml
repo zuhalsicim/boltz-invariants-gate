@@ -1,0 +1,88 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "boltz-invariants-gate"
+version = "0.1.0"
+description = "Deterministic pre- and post-inference invariant gates for Boltz structure prediction workflows"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+authors = [
+    { name = "Zuhal Karadavut", email = "sicimzuhal@gmail.com" },
+]
+keywords = [
+    "boltz",
+    "structural-biology",
+    "stereochemistry",
+    "mmcif",
+    "scientific-computing",
+    "verification",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+    "Topic :: Scientific/Engineering :: Chemistry",
+]
+dependencies = [
+    "numpy>=1.26",
+    "PyYAML>=6.0.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "mypy>=1.11",
+    "pytest>=8.3",
+    "ruff>=0.6",
+    "types-PyYAML>=6.0.12",
+]
+
+[project.scripts]
+boltz-gate = "boltz_invariants_gate.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/zuhalsicim/boltz-invariants-gate"
+Repository = "https://github.com/zuhalsicim/boltz-invariants-gate"
+Issues = "https://github.com/zuhalsicim/boltz-invariants-gate/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/boltz_invariants_gate"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E",
+    "F",
+    "W",
+    "I",
+    "N",
+    "UP",
+    "B",
+    "A",
+    "C4",
+    "SIM",
+    "RUF",
+]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_unused_configs = true
+disallow_any_generics = true
+no_implicit_reexport = true
+files = ["src", "tests"]
