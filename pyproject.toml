@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "boltz-invariants-gate"
-version = "0.1.0"
+version = "1.0.0"
 description = "Deterministic pre- and post-inference invariant gates for Boltz structure prediction workflows"
 readme = "README.md"
 license = { text = "MIT" }
@@ -21,7 +21,7 @@ keywords = [
     "verification",
 ]
 classifiers = [
-    "Development Status :: 4 - Beta",
+    "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Science/Research",
     "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
@@ -48,7 +48,7 @@ dev = [
 boltz-gate = "boltz_invariants_gate.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/zuhalsicim/boltz-invariants-gate"
+Homepage = "https://zuhalsicimkaradavut.com"
 Repository = "https://github.com/zuhalsicim/boltz-invariants-gate"
 Issues = "https://github.com/zuhalsicim/boltz-invariants-gate/issues"
 

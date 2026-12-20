@@ -42,7 +42,8 @@ def _nerf_place(
         dtype=np.float64,
     )
     frame = np.column_stack([bc_unit, m, n_unit])
-    return np.asarray(c + frame @ d_local, dtype=np.float64)
+    out: NDArray[np.float64] = np.asarray(c + frame @ d_local, dtype=np.float64)
+    return out
 
 
 def _place_l_cbeta(
@@ -73,7 +74,8 @@ def _place_l_cbeta(
     beta = float(np.sqrt(max(0.0, 1.0 - alpha * alpha)))
     # det([u_n, u_c, u_cb]) = (u_n x u_c) . u_cb = ||u_n x u_c|| * beta > 0 -> L-chirality.
     u_cb = alpha * bisector_unit + beta * normal_unit
-    return np.asarray(p_ca + bond_len * u_cb, dtype=np.float64)
+    out: NDArray[np.float64] = np.asarray(p_ca + bond_len * u_cb, dtype=np.float64)
+    return out
 
 
 def build_canonical_l_helix_atoms(
