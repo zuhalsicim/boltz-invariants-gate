@@ -4,6 +4,14 @@ Deterministic pre-inference and post-inference verification gates for [Boltz](ht
 
 Structure prediction pipelines fail silently when an out-of-range residue index is dropped during parsing, a template direction vector is normalized along the wrong tensor axis, a chiral center flips to its mirror image, or batch execution drifts away from solo execution under the same random seed. This package runs fast, pure-Python and NumPy checks around those boundaries with zero GPU dependency.
 
+## Quickstart
+
+```bash
+pip install -e ".[dev]"
+pytest -v
+boltz-gate --help
+```
+
 ## Gates and Upstream Failure Modes
 
 | Gate | Module | Checked Invariants | Upstream Reference |
@@ -77,6 +85,11 @@ pytest -v
 ```
 
 The test suite builds canonical physical fixtures (a right-handed L-alpha-helix with Engh-Huber bond geometry, an sp3 tetrahedral ligand, valid Boltz YAML inputs, deduplicated paired MSAs, and `SO(3)` template frames) alongside adversarial fixtures that inject each upstream failure mode directly.
+
+## Scope and Limits
+
+- Verifies deterministic Boltz v1 input-schema invariants, paired-MSA sequence deduplication, standard L-amino acid C-alpha chirality, caller-specified sp3 tetrahedral ligand centers, Engh-Huber backbone bond tolerances, heavy-atom steric clashes, `SO(3)` template unit-vector frames, and fixed-seed coordinate reproducibility using only Python and NumPy.
+- Automatic SMILES-to-3D CIP stereocenter assignment without an explicit `ChiralCenterSpec`, full force-field energy minimization, rotamer library scoring, and intentionally engineered D-peptide residues require external cheminformatics tools (`RDKit` or `OpenMM`) or explicit residue exclusions.
 
 ## License
 

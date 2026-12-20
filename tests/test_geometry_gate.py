@@ -8,6 +8,8 @@ import numpy as np
 
 from boltz_invariants_gate.geometry_gate import (
     AtomRecord,
+    compute_dihedral_deg,
+    compute_signed_tetrahedral_volume,
     parse_mmcif_text,
     parse_pdb_text,
     parse_structure_file,
@@ -198,3 +200,57 @@ def test_intra_residue_atom_collapse_detected() -> None:
     report = validate_structure_geometry(atoms_to_structure(atoms))
     assert report.passed is False
     assert any(v.code == "INTRA_RESIDUE_OVERLAP" for v in report.violations)
+
+
+def test_fischer_cip_l_alanine_sign_and_full_3d_mirror_d_alanine() -> None:
+    """Verify CIP (2S) Fischer L-alanine has positive volume and 3D mirror D-alanine fails."""
+    # Fischer projection of L-alanine with CA at origin:
+    # Horizontal substituents (-NH2 left: -x, -H right: +x) point toward viewer (+z);
+    # Vertical substituents (-COOH top: +y, -CH3/CB bottom: -y) point away (-z).
+    s = 1.0 / np.sqrt(3.0)
+    p_ca = np.zeros(3, dtype=np.float64)
+    p_n = 1.458 * np.array([-np.sqrt(2.0 / 3.0), 0.0, s], dtype=np.float64)
+    p_c = 1.525 * np.array([0.0, np.sqrt(2.0 / 3.0), -s], dtype=np.float64)
+    p_cb = 1.521 * np.array([0.0, -np.sqrt(2.0 / 3.0), -s], dtype=np.float64)
+
+    vol_l = compute_signed_tetrahedral_volume(p_ca, p_n, p_c, p_cb)
+    imp_l = compute_dihedral_deg(p_ca, p_n, p_c, p_cb)
+    assert vol_l > 2.0
+    assert imp_l > 25.0
+
+    nx, ny, nz = (float(v) for v in p_n)
+    cx, cy, cz = (float(v) for v in p_c)
+    bx, by, bz = (float(v) for v in p_cb)
+    l_ala = atoms_to_structure(
+        [
+            AtomRecord("ATOM", 1, "N", "ALA", "A", 1, "N", nx, ny, nz),
+            AtomRecord("ATOM", 2, "CA", "ALA", "A", 1, "C", 0.0, 0.0, 0.0),
+            AtomRecord("ATOM", 3, "C", "ALA", "A", 1, "C", cx, cy, cz),
+            AtomRecord("ATOM", 4, "CB", "ALA", "A", 1, "C", bx, by, bz),
+        ]
+    )
+    assert validate_structure_geometry(l_ala).passed is True
+
+    # True 3D mirror reflection (x, y, z) -> (-x, y, z) yields mirror D-alanine
+    # while preserving all bond lengths and bond angles identically.
+    d_ala = atoms_to_structure(
+        [
+            AtomRecord(
+                a.record_type,
+                a.atom_id,
+                a.atom_name,
+                a.res_name,
+                a.chain_id,
+                a.res_seq,
+                a.element,
+                -a.x,
+                a.y,
+                a.z,
+            )
+            for a in l_ala.atoms
+        ]
+    )
+    d_report = validate_structure_geometry(d_ala)
+    assert d_report.passed is False
+    assert [v.code for v in d_report.violations] == ["CHIRALITY_D_AMINO_ACID_FLIP"]
+    assert d_report.violations[0].details["signed_volume"] == -round(vol_l, 6)
