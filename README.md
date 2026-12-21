@@ -1,3 +1,5 @@
+> **Archived note:** Active development moved into [invaria v1.1.0](https://github.com/zuhalsicim/invaria) (`bio.structure_stereochemistry` and `invaria.adapters.astera`).
+
 # boltz-invariants-gate
 
 Deterministic pre-inference and post-inference verification gates for [Boltz](https://github.com/jwohlwend/boltz) biomolecular structure prediction workflows.
